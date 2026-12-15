@@ -3,14 +3,14 @@
         @csrf
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
         <label class="block text-sm">Correo
-            <input type="email" name="email" value="{{ old('email', $request->email) }}" required class="mt-1 w-full rounded border px-3 py-2">
+            <input type="email" name="email" value="{{ old('email', $request->email) }}" required class="mt-1 w-full campo">
         </label>
         <label class="block text-sm">Nueva contraseña
-            <input type="password" name="password" required autocomplete="new-password" class="mt-1 w-full rounded border px-3 py-2">
+            <input type="password" name="password" required autocomplete="new-password" class="mt-1 w-full campo">
         </label>
         <label class="block text-sm">Repetir contraseña
-            <input type="password" name="password_confirmation" required autocomplete="new-password" class="mt-1 w-full rounded border px-3 py-2">
+            <input type="password" name="password_confirmation" required autocomplete="new-password" class="mt-1 w-full campo">
         </label>
-        <button class="w-full rounded bg-slate-800 px-4 py-2 text-white">Guardar</button>
+        <button class="btn btn-primario w-full">Guardar</button>
     </form>
 </x-layouts.guest>

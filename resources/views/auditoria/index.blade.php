@@ -1,7 +1,7 @@
 <x-layouts.app titulo="Auditoría">
-    <h1 class="mb-4 text-xl font-semibold">Auditoría</h1>
-    <table class="w-full border bg-white text-sm">
-        <thead class="bg-slate-100 text-left">
+    <h1 class="mb-4 titulo-pagina">Auditoría</h1>
+    <div class="tarjeta overflow-x-auto"><table class="tabla">
+        <thead class="text-left">
             <tr><th class="px-3 py-2">Fecha</th><th class="px-3 py-2">Usuario</th><th class="px-3 py-2">Área</th><th class="px-3 py-2">Evento</th><th class="px-3 py-2">Cambios</th></tr>
         </thead>
         <tbody>
@@ -14,9 +14,9 @@
                     <td class="px-3 py-2 font-mono text-xs">{{ json_encode($evento->attribute_changes ?? $evento->properties, JSON_UNESCAPED_UNICODE) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="px-3 py-6 text-center text-slate-500">Sin eventos.</td></tr>
+                <tr><td colspan="5" class="px-3 py-6 text-center text-gray-500">Sin eventos.</td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
     <div class="mt-4">{{ $eventos->links() }}</div>
 </x-layouts.app>

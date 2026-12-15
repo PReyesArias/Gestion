@@ -1,13 +1,13 @@
 <x-layouts.app titulo="Plan de cuentas de flujo">
     <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-xl font-semibold">Plan de cuentas de flujo</h1>
+        <h1 class="titulo-pagina">Plan de cuentas de flujo</h1>
         @can('maestros.editar')
-            <a href="{{ route('maestros.grupos-flujo.create') }}" class="rounded bg-slate-800 px-3 py-2 text-sm text-white">Nuevo grupo</a>
+            <a href="{{ route('maestros.grupos-flujo.create') }}" class="btn btn-primario">Nuevo grupo</a>
         @endcan
     </div>
 
-    <table class="w-full border bg-white text-sm">
-        <thead class="bg-slate-100 text-left">
+    <div class="tarjeta overflow-x-auto"><table class="tabla">
+        <thead class="text-left">
             <tr><th class="px-3 py-2">Código</th><th class="px-3 py-2">Grupo / cuenta</th><th class="px-3 py-2">Tipo</th><th class="px-3 py-2">Estado</th><th></th></tr>
         </thead>
         <tbody>
@@ -19,12 +19,12 @@
                     <td class="px-3 py-2">{{ $grupo->activo ? 'Activo' : 'Inactivo' }}</td>
                     <td class="px-3 py-2 text-right">
                         @can('maestros.editar')
-                            <a href="{{ route('maestros.grupos-flujo.edit', $grupo) }}" class="text-slate-600 underline">Editar</a>
+                            <a href="{{ route('maestros.grupos-flujo.edit', $grupo) }}" class="enlace">Editar</a>
                         @endcan
                     </td>
                 </tr>
                 @foreach ($grupo->cuentas as $cuenta)
-                    <tr class="border-t text-slate-600">
+                    <tr class="border-t text-gray-600">
                         <td class="px-3 py-1 pl-8">{{ $cuenta->codigo }}</td>
                         <td class="px-3 py-1 pl-8">{{ $cuenta->nombre }}</td>
                         <td></td>
@@ -33,8 +33,8 @@
                     </tr>
                 @endforeach
             @empty
-                <tr><td colspan="5" class="px-3 py-6 text-center text-slate-500">Aún no hay grupos.</td></tr>
+                <tr><td colspan="5" class="px-3 py-6 text-center text-gray-500">Aún no hay grupos.</td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 </x-layouts.app>

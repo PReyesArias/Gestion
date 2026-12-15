@@ -3,6 +3,179 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Estilo visual basado en TailAdmin Laravel (licencia MIT, (c) 2025 TailAdmin):
+ * https://github.com/TailAdmin/tailadmin-laravel
+ * Se toman sus colores, sombras y las clases del menú lateral.
+ */
+
 @theme {
     --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+    --text-theme-sm: 14px;
+    --text-theme-sm--line-height: 20px;
+    --text-theme-xs: 12px;
+    --text-theme-xs--line-height: 18px;
+
+    --color-brand-25: #f2f7ff;
+    --color-brand-50: #ecf3ff;
+    --color-brand-100: #dde9ff;
+    --color-brand-200: #c2d6ff;
+    --color-brand-300: #9cb9ff;
+    --color-brand-400: #7592ff;
+    --color-brand-500: #465fff;
+    --color-brand-600: #3641f5;
+    --color-brand-700: #2a31d8;
+    --color-brand-800: #252dae;
+    --color-brand-900: #262e89;
+    --color-brand-950: #161950;
+
+    --color-gray-25: #fcfcfd;
+    --color-gray-50: #f9fafb;
+    --color-gray-100: #f2f4f7;
+    --color-gray-200: #e4e7ec;
+    --color-gray-300: #d0d5dd;
+    --color-gray-400: #98a2b3;
+    --color-gray-500: #667085;
+    --color-gray-600: #475467;
+    --color-gray-700: #344054;
+    --color-gray-800: #1d2939;
+    --color-gray-900: #101828;
+    --color-gray-950: #0c111d;
+
+    --color-success-50: #ecfdf3;
+    --color-success-100: #d1fadf;
+    --color-success-500: #12b76a;
+    --color-success-600: #039855;
+    --color-success-700: #027a48;
+
+    --color-error-50: #fef3f2;
+    --color-error-100: #fee4e2;
+    --color-error-200: #fecdca;
+    --color-error-300: #fda29b;
+    --color-error-500: #f04438;
+    --color-error-600: #d92d20;
+    --color-error-700: #b42318;
+
+    --color-warning-50: #fffaeb;
+    --color-warning-100: #fef0c7;
+    --color-warning-500: #f79009;
+    --color-warning-600: #dc6803;
+    --color-warning-700: #b54708;
+
+    --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+    --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+    --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+    --shadow-theme-lg: 0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* Menú lateral (TailAdmin) */
+@utility menu-item {
+    @apply relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-theme-sm font-medium;
+}
+@utility menu-item-active {
+    @apply bg-brand-50 text-brand-500;
+}
+@utility menu-item-inactive {
+    @apply text-gray-700 hover:bg-gray-100;
+}
+@utility menu-item-icon-active {
+    @apply text-brand-500;
+}
+@utility menu-item-icon-inactive {
+    @apply text-gray-500 group-hover:text-gray-700;
+}
+@utility menu-dropdown-item {
+    @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-theme-sm font-medium;
+}
+@utility menu-dropdown-item-active {
+    @apply bg-brand-50 text-brand-500;
+}
+@utility menu-dropdown-item-inactive {
+    @apply text-gray-700 hover:bg-gray-100;
+}
+@utility no-scrollbar {
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Piezas comunes de las pantallas */
+@utility tarjeta {
+    @apply rounded-2xl border border-gray-200 bg-white;
+}
+@utility titulo-pagina {
+    @apply text-xl font-semibold text-gray-800;
+}
+@utility campo {
+    @apply h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden;
+}
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-theme-xs transition;
+}
+@utility btn-chico {
+    @apply inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium shadow-theme-xs transition;
+}
+@utility btn-primario {
+    @apply bg-brand-500 text-white hover:bg-brand-600;
+}
+@utility btn-secundario {
+    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+}
+@utility btn-peligro {
+    @apply border border-error-300 bg-white text-error-700 hover:bg-error-50;
+}
+@utility enlace {
+    @apply font-medium text-brand-500 hover:text-brand-600 hover:underline;
+}
+@utility insignia {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+@utility insignia-ok {
+    @apply bg-success-50 text-success-700;
+}
+@utility insignia-alerta {
+    @apply bg-warning-50 text-warning-700;
+}
+@utility insignia-error {
+    @apply bg-error-50 text-error-700;
+}
+@utility insignia-neutra {
+    @apply bg-gray-100 text-gray-700;
+}
+
+/* Tablas: encabezado gris suave, filas con separador y realce al pasar el mouse */
+@utility tabla {
+    @apply w-full text-sm text-gray-700;
+
+    & thead th {
+        @apply border-b border-gray-200 bg-gray-50 text-xs font-medium tracking-wide text-gray-500 uppercase;
+    }
+    & tbody tr {
+        @apply border-gray-100;
+    }
+    & tbody tr:hover {
+        @apply bg-gray-50/60;
+    }
 }

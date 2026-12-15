@@ -35,6 +35,22 @@ class AislamientoTesoreriaTest extends TestCase
         $this->tb = $this->tesoreriaDe($this->b);
     }
 
+    public function test_el_panel_de_inicio_solo_resume_datos_de_la_empresa_activa(): void
+    {
+        $usuario = $this->usuarioEn($this->a);
+        $this->enEmpresa($this->a, fn () => $this->ta['cuenta']->update(['nombre' => 'Cuenta de A']));
+        $this->enEmpresa($this->b, fn () => $this->tb['cuenta']->update(['nombre' => 'Cuenta de B']));
+        $this->linea($this->a, $this->ta['cartola'], cargo: 1000);
+        $this->linea($this->b, $this->tb['cartola'], cargo: 2000);
+        $this->linea($this->b, $this->tb['cartola'], abono: 3000);
+
+        $respuesta = $this->entrarComo($usuario, $this->a)->get(route('inicio'))->assertOk();
+
+        $respuesta->assertSee('Cuenta de A')->assertDontSee('Cuenta de B');
+        $this->assertSame(1, $respuesta->viewData('tesoreria')['pendientes']);
+        $this->assertSame('1020000.00', $respuesta->viewData('tesoreria')['saldo']);
+    }
+
     public function test_no_se_puede_abrir_ni_conciliar_una_linea_de_otra_empresa(): void
     {
         $usuario = $this->usuarioEn($this->a);
