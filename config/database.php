@@ -65,6 +65,26 @@ return [
             ]) : [],
         ],
 
+        /*
+        | Bases del sistema anterior, SOLO LECTURA, para la migración de datos
+        | (php artisan gestion:migrar-legado). Usar un usuario MySQL que solo
+        | tenga permiso SELECT sobre esas bases.
+        */
+        'legado' => [
+            'driver' => 'mysql',
+            'host' => env('LEGADO_DB_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('LEGADO_DB_PORT', env('DB_PORT', '3306')),
+            'database' => env('LEGADO_DB_DATABASE', 'u599611838_dbgestion'),
+            'username' => env('LEGADO_DB_USERNAME', 'root'),
+            'password' => env('LEGADO_DB_PASSWORD', ''),
+            'unix_socket' => env('LEGADO_DB_SOCKET', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => false,
+            'engine' => null,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

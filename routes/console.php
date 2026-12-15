@@ -1,11 +1,15 @@
 <?php
 
+use App\Migracion\Informe;
+use App\Migracion\MigradorLegado;
 use App\Models\Empresa;
 use App\Models\User;
 use App\Support\Rut;
 use App\Tenancy\EmpresaActual;
 use Database\Seeders\RolesYPermisosSeeder;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -84,3 +88,79 @@ Artisan::command('gestion:cambiar-clave {correo?}', function (?string $correo = 
     $usuario->forceFill(['password' => $clave])->save();
     $this->info("Contraseña de {$correo} cambiada (".mb_strlen($clave).' caracteres).');
 })->purpose('Cambia la contraseña de un usuario, pidiéndola dos veces');
+
+Artisan::command('gestion:migrar-legado {base : Base del sistema anterior, ej. u599611838_dbgestion_080}
+    {--empresa= : ID de la empresa destino (por defecto la que tenga ese código anterior)}
+    {--simular : Ejecuta todo y muestra el informe, pero deshace los cambios}
+    {--rehacer : Borra la Tesorería ya migrada de esa empresa y la vuelve a migrar}', function (string $base) {
+    $codigo = preg_match('/_(\d{3})$/', $base, $m) ? $m[1] : null;
+    $empresa = $this->option('empresa')
+        ? Empresa::find($this->option('empresa'))
+        : Empresa::where('codigo_anterior', $codigo)->first();
+
+    if (! $empresa) {
+        $this->error('No encontré la empresa destino. Indica --empresa=ID o registra el código anterior ('.($codigo ?? '?').') en la empresa.');
+
+        return 1;
+    }
+
+    $tieneDatos = collect(MigradorLegado::TABLAS_EMPRESA)
+        ->contains(fn ($t) => DB::table($t)->where('empresa_id', $empresa->id)->exists());
+
+    if ($tieneDatos && ! $this->option('rehacer') && ! $this->option('simular')) {
+        $this->error("{$empresa->razon_social} ya tiene datos de Tesorería o plan de flujo. Usa --rehacer para borrarlos y migrar de nuevo, o --simular para probar.");
+
+        return 1;
+    }
+
+    if ($this->option('rehacer') && ! $this->option('simular')
+        && ! $this->confirm("Se BORRARÁ toda la Tesorería y el plan de flujo de {$empresa->razon_social} en el sistema nuevo y se migrará de nuevo desde {$base}. ¿Continuar?")) {
+        return 1;
+    }
+
+    $this->info("Migrando {$base} → {$empresa->razon_social} (id {$empresa->id})".($this->option('simular') ? ' [SIMULACIÓN]' : ''));
+    $informe = new Informe($base, $empresa->razon_social);
+
+    activity()->disableLogging();
+    DB::beginTransaction();
+
+    try {
+        if ($tieneDatos) {
+            foreach (MigradorLegado::TABLAS_EMPRESA as $tabla) {
+                DB::table($tabla)->where('empresa_id', $empresa->id)->delete();
+            }
+        }
+
+        (new MigradorLegado($base, $empresa, $informe))->ejecutar();
+
+        if ($this->option('simular')) {
+            DB::rollBack();
+        } else {
+            DB::commit();
+        }
+    } catch (Throwable $e) {
+        DB::rollBack();
+        $this->error('La migración falló y no se guardó nada: '.$e->getMessage());
+
+        return 1;
+    } finally {
+        activity()->enableLogging();
+    }
+
+    $carpeta = 'migracion/'.now()->format('Ymd_His').'_'.$base;
+    Storage::disk('local')->put("{$carpeta}/informe.md", $informe->markdown());
+    Storage::disk('local')->put("{$carpeta}/excepciones.csv", $informe->csv());
+
+    if (! $this->option('simular')) {
+        app(EmpresaActual::class)->con($empresa, fn () => activity('migracion')
+            ->withProperties(['base' => $base, 'excepciones' => count($informe->excepciones), 'cuadra' => $informe->todoCuadra()])
+            ->log("Migración desde {$base}"));
+    }
+
+    $this->table(['Control', 'Anterior', 'Nuevo', 'Cuadra'], collect($informe->verificaciones)
+        ->map(fn ($v) => [$v['nombre'], $v['origen'], $v['destino'], $v['ok'] ? 'Sí' : 'NO'])->all());
+    $this->line(count($informe->excepciones).' excepciones para revisar.');
+    $this->info('Informe: '.Storage::disk('local')->path("{$carpeta}/informe.md"));
+
+    return $informe->todoCuadra() ? 0 : 2;
+})->purpose('Migra la Tesorería de una base del sistema anterior a una empresa del sistema nuevo');

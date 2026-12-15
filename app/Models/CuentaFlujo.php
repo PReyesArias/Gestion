@@ -14,7 +14,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 /**
  * Cuenta del plan de flujo de caja (antes te_cpccoco).
  */
-#[Fillable(['grupo_flujo_id', 'codigo', 'nombre', 'activo'])]
+#[Fillable(['grupo_flujo_id', 'codigo', 'nombre', 'tipo', 'descripcion', 'ambito', 'activo'])]
 class CuentaFlujo extends Model
 {
     use HasFactory, LogsActivity, PerteneceAEmpresa, RegistraAutor;
