@@ -65,6 +65,58 @@ Artisan::command('gestion:crear-usuario', function () {
     $this->info("Usuario {$email} creado como {$rol} en ".count($empresas).' empresa(s).');
 })->purpose('Crea un usuario y le da acceso a empresas con un rol');
 
+Artisan::command('gestion:dar-acceso {correo? : Correo del usuario}
+    {--empresa=* : ID de la empresa (se puede repetir)}
+    {--rol= : administrador, tesorero, contador o consulta}', function (?string $correo = null) {
+    $correo = strtolower(trim($correo ?: text('Correo del usuario', required: true)));
+    $usuario = User::where('email', $correo)->first();
+
+    if (! $usuario) {
+        $this->error("No existe un usuario con el correo {$correo}.");
+
+        return 1;
+    }
+
+    $empresas = $this->option('empresa') ?: multiselect('Empresas a las que tendrá acceso',
+        Empresa::orderBy('razon_social')->get()
+            ->mapWithKeys(fn ($e) => [$e->id => "{$e->id} · {$e->razon_social}".($e->codigo_anterior ? " ({$e->codigo_anterior})" : '')])
+            ->all(),
+        default: $usuario->empresas()->pluck('empresas.id')->all(), required: true);
+    $empresas = Empresa::whereKey($empresas)->get();
+
+    if ($empresas->isEmpty()) {
+        $this->error('No encontré esas empresas. Revisa los ID.');
+
+        return 1;
+    }
+
+    $roles = array_keys(RolesYPermisosSeeder::ROLES);
+    $rol = $this->option('rol') ?: select('Rol en esas empresas', $roles);
+
+    if (! in_array($rol, $roles, true)) {
+        $this->error('Rol inválido. Usa: '.implode(', ', $roles).'.');
+
+        return 1;
+    }
+
+    DB::transaction(function () use ($usuario, $empresas, $rol) {
+        foreach ($empresas as $empresa) {
+            // Agrega o reactiva el acceso; no quita accesos a otras empresas.
+            $usuario->empresas()->syncWithoutDetaching([$empresa->id => ['activo' => true]]);
+
+            app(EmpresaActual::class)->con($empresa->id, function () use ($usuario, $rol) {
+                $usuario->unsetRelation('roles');
+                $usuario->syncRoles([$rol]);
+                activity('usuarios')->performedOn($usuario)
+                    ->withProperties(['rol' => $rol])
+                    ->log('Acceso otorgado por consola');
+            });
+        }
+    });
+
+    $this->info("{$correo} ahora es {$rol} en: ".$empresas->pluck('razon_social')->join(', ').'.');
+})->purpose('Da (o reactiva) el acceso de un usuario existente a empresas, con un rol');
+
 Artisan::command('gestion:cambiar-clave {correo?}', function (?string $correo = null) {
     $correo = strtolower(trim($correo ?: text('Correo del usuario', required: true)));
     $usuario = User::where('email', $correo)->first();
