@@ -12,6 +12,9 @@
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
             <nav class="flex items-center gap-5 text-sm">
                 <a href="{{ route('inicio') }}" class="font-semibold">Gestion</a>
+                @can('tesoreria.ver')
+                    <a href="{{ route('tesoreria.cartolas.index') }}">Tesorería</a>
+                @endcan
                 @can('maestros.ver')
                     <a href="{{ route('maestros.grupos-flujo.index') }}">Plan de flujo</a>
                 @endcan

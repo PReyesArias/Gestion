@@ -60,6 +60,6 @@ class Comprobante extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logFillable()->logOnlyDirty()->dontSubmitEmptyLogs()->useLogName('tesoreria');
+        return LogOptions::defaults()->logOnly(['tipo', 'numero', 'fecha', 'tercero_id', 'cuenta_bancaria_id', 'monto', 'glosa', 'anulado', 'motivo_anulacion'])->logOnlyDirty()->dontSubmitEmptyLogs()->useLogName('tesoreria');
     }
 }

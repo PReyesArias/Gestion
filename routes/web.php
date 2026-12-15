@@ -5,6 +5,12 @@ use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Maestros\CuentaFlujoController;
 use App\Http\Controllers\Maestros\GrupoFlujoController;
 use App\Http\Controllers\SeleccionEmpresaController;
+use App\Http\Controllers\Tesoreria\CartolaController;
+use App\Http\Controllers\Tesoreria\ComprobanteController;
+use App\Http\Controllers\Tesoreria\ConciliacionController;
+use App\Http\Controllers\Tesoreria\CuentaBancariaController;
+use App\Http\Controllers\Tesoreria\FlujoCajaController;
+use App\Http\Controllers\Tesoreria\TerceroController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,6 +41,43 @@ Route::middleware('auth')->group(function () {
                 Route::put('grupos-flujo/{grupo}', [GrupoFlujoController::class, 'update'])->name('grupos-flujo.update');
                 Route::post('grupos-flujo/{grupo}/cuentas', [CuentaFlujoController::class, 'store'])->name('cuentas-flujo.store');
                 Route::put('cuentas-flujo/{cuenta}', [CuentaFlujoController::class, 'update'])->name('cuentas-flujo.update');
+            });
+        });
+
+        Route::prefix('tesoreria')->name('tesoreria.')->group(function () {
+            Route::middleware('can:tesoreria.ver')->group(function () {
+                Route::get('cuentas', [CuentaBancariaController::class, 'index'])->name('cuentas.index');
+                Route::get('terceros', [TerceroController::class, 'index'])->name('terceros.index');
+                Route::get('cartolas', [CartolaController::class, 'index'])->name('cartolas.index');
+                Route::get('cartolas/{cartola}', [CartolaController::class, 'show'])->whereNumber('cartola')->name('cartolas.show');
+                Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes.index');
+                Route::get('comprobantes/{comprobante}', [ComprobanteController::class, 'show'])->name('comprobantes.show');
+                Route::get('flujo-caja', FlujoCajaController::class)->name('flujo-caja');
+            });
+
+            Route::middleware('can:tesoreria.editar')->group(function () {
+                Route::get('cuentas/crear', [CuentaBancariaController::class, 'create'])->name('cuentas.create');
+                Route::post('cuentas', [CuentaBancariaController::class, 'store'])->name('cuentas.store');
+                Route::get('cuentas/{cuenta}/editar', [CuentaBancariaController::class, 'edit'])->name('cuentas.edit');
+                Route::put('cuentas/{cuenta}', [CuentaBancariaController::class, 'update'])->name('cuentas.update');
+
+                Route::get('terceros/crear', [TerceroController::class, 'create'])->name('terceros.create');
+                Route::post('terceros', [TerceroController::class, 'store'])->name('terceros.store');
+                Route::get('terceros/{tercero}/editar', [TerceroController::class, 'edit'])->name('terceros.edit');
+                Route::put('terceros/{tercero}', [TerceroController::class, 'update'])->name('terceros.update');
+
+                Route::get('cartolas/importar', [CartolaController::class, 'importarForm'])->name('cartolas.importar');
+                Route::post('cartolas/importar', [CartolaController::class, 'importar'])->middleware('throttle:20,1')->name('cartolas.importar.store');
+
+                Route::post('comprobantes/{comprobante}/anular', [ComprobanteController::class, 'anular'])->name('comprobantes.anular');
+            });
+
+            Route::middleware('can:tesoreria.conciliar')->group(function () {
+                Route::get('conciliacion', [ConciliacionController::class, 'index'])->name('conciliacion.index');
+                Route::get('conciliacion/lineas/{linea}', [ConciliacionController::class, 'linea'])->name('conciliacion.linea');
+                Route::post('conciliacion/lineas/{linea}/registrar', [ConciliacionController::class, 'registrar'])->name('conciliacion.registrar');
+                Route::post('conciliacion/lineas/{linea}/enlazar', [ConciliacionController::class, 'enlazar'])->name('conciliacion.enlazar');
+                Route::delete('conciliacion/{conciliacion}', [ConciliacionController::class, 'deshacer'])->name('conciliacion.deshacer');
             });
         });
 

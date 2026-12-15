@@ -3,6 +3,10 @@
     <p class="text-sm text-slate-500">RUT {{ $empresa->rut }}</p>
 
     <div class="mt-6 rounded border bg-white p-4 text-sm text-slate-600">
-        Fase 1: base común. El módulo de Tesorería se agrega en la Fase 2.
+        @can('tesoreria.conciliar')
+            <a href="{{ route('tesoreria.conciliacion.index') }}" class="underline">Ir a la conciliación bancaria</a>
+        @else
+            <a href="{{ route('tesoreria.cartolas.index') }}" class="underline">Ir a Tesorería</a>
+        @endcan
     </div>
 </x-layouts.app>

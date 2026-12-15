@@ -11,6 +11,12 @@ sobre WampServer) con Laravel 13.
 
 ## Estado
 
+**Fase 2, Tesorería:** cuentas bancarias, clientes y proveedores, cartolas
+(importación BCI, Santander y Edenred), comprobantes de cobro y pago,
+conciliación con transacciones, anulación, plantillas, presupuesto e informe
+de flujo de caja. Migración desde el sistema anterior con verificación:
+[docs/migracion-tesoreria.md](docs/migracion-tesoreria.md).
+
 **Fase 1, base común:** ingreso con límite de intentos y 2FA opcional,
 empresas, usuarios con acceso por empresa, roles y permisos por empresa,
 auditoría, bancos y plan de cuentas de flujo. Aislamiento entre empresas
