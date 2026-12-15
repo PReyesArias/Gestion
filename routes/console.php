@@ -60,3 +60,27 @@ Artisan::command('gestion:crear-usuario', function () {
 
     $this->info("Usuario {$email} creado como {$rol} en ".count($empresas).' empresa(s).');
 })->purpose('Crea un usuario y le da acceso a empresas con un rol');
+
+Artisan::command('gestion:cambiar-clave {correo?}', function (?string $correo = null) {
+    $correo = strtolower(trim($correo ?: text('Correo del usuario', required: true)));
+    $usuario = User::where('email', $correo)->first();
+
+    if (! $usuario) {
+        $this->error("No existe un usuario con el correo {$correo}.");
+
+        return 1;
+    }
+
+    $clave = password('Nueva contraseña', required: true, validate: fn ($v) => Validator::make(
+        ['clave' => $v], ['clave' => [Password::defaults()]]
+    )->errors()->first('clave') ?: null);
+
+    if (password('Repite la nueva contraseña', required: true) !== $clave) {
+        $this->error('Las contraseñas no coinciden. No se cambió nada.');
+
+        return 1;
+    }
+
+    $usuario->forceFill(['password' => $clave])->save();
+    $this->info("Contraseña de {$correo} cambiada (".mb_strlen($clave).' caracteres).');
+})->purpose('Cambia la contraseña de un usuario, pidiéndola dos veces');
